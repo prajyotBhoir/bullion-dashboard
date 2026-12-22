@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bullion desk case study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f6f5f3;--card:#fff;--line:#e1dfdb;--ink:#111;--ink2:#4a4948;--ink3:#6d6c6b;--rule:#b1b1af;--red:#c8380a;--redbg:#fdebe4}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:48px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:4px}
+h1,h2,h3,h4,p,ul,figure{margin:0;padding:0}
+ul{list-style:none}
+
+/* Banner */
+.banner{background:linear-gradient(180deg,#f3f7fe 0%,#dfebfd 55%,#c7dcfb 100%);padding:clamp(40px,6vw,76px) 24px 0;text-align:center;overflow:hidden}
+.banner p{font-size:15px;font-weight:500}
+.banner h1{margin:14px auto 0;max-width:20ch;font-size:clamp(32px,4.4vw,52px);line-height:1.08;font-weight:600;letter-spacing:-.035em;text-wrap:balance}
+.banner .shot{display:block;width:100%;max-width:1040px;height:auto;aspect-ratio:1440/735;margin:clamp(28px,4vw,48px) auto 0;object-fit:cover;object-position:top;border-radius:14px 14px 0 0;box-shadow:0 0 0 1px rgba(30,64,130,.12),0 24px 60px -16px rgba(30,64,130,.35)}
+
+/* Layout */
+.case{max-width:1140px;margin:0 auto;padding:64px 28px 140px;display:grid;grid-template-columns:208px minmax(0,1fr);gap:72px}
+.toc{position:sticky;top:48px;align-self:start;font-size:16px}
+.toc>li+li{margin-top:4px}
+.toc a{display:block;padding:6px 0;color:var(--ink3)}
+.toc a:hover{color:var(--ink)}
+.toc .on{color:var(--ink);font-weight:600}
+.toc ul{display:none;margin:2px 0 8px}
+.toc .open ul{display:block}
+.toc ul a{padding:5px 0 5px 16px;font-size:15px;border-left:2px solid var(--line)}
+.toc ul .on{border-color:var(--red)}
+main{max-width:800px}
+
+/* Content */
+h2{font-size:clamp(30px,3.4vw,40px);line-height:1.12;font-weight:600;letter-spacing:-.03em}
+h3{margin-top:36px;font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-.02em}
+main p{max-width:64ch;color:var(--ink2);text-wrap:pretty}
+main p strong{color:var(--ink);font-weight:600}
+h3+p{margin-top:14px}
+p+p{margin-top:20px}
+main .cost{margin:44px 0;max-width:24ch;font-size:clamp(28px,3.6vw,40px);line-height:1.15;font-weight:600;letter-spacing:-.03em;color:var(--red);text-wrap:balance}
+
+h4{margin-top:64px;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.015em}
+
+/* Questions and assumptions, one card per person: --t1 header, --t2 column row, --t3 lines */
+.qa{margin-top:24px;border:1px solid var(--t3);border-radius:16px;background:var(--card);overflow:hidden}
+.faisal{--t1:#e6effa;--t2:#f4f8fd;--t3:#cddcef}
+.anjali{--t1:#fbe9ef;--t2:#fef6f8;--t3:#f0d2dc}
+.units{--t1:#ecebea;--t2:#f1f0ee;--t3:var(--line)}
+.omar{--t1:#fbf2d6;--t2:#fefaee;--t3:#ecdfb4}
+.qa table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:16px;line-height:1.55}
+.qa caption{padding:16px 24px;background:var(--t1);text-align:left}
+.who{display:flex;align-items:center;gap:14px;font-size:18px;line-height:1.35;font-weight:600}
+.who svg{flex:none;width:52px;height:52px}
+.who span{display:block;font-size:15px;font-weight:400;color:var(--ink2)}
+.qa th,.qa td{padding:18px 24px;text-align:left;vertical-align:top;border-top:1px solid var(--t3);color:var(--ink2)}
+.qa th{padding-block:11px;background:var(--t2);font-size:14px;font-weight:600}
+.qa thead:first-child th{border-top:0}
+.units td{padding-block:14px}
+.qa tr>*+*{border-left:1px solid var(--t3)}
+.qa td:first-child{color:var(--ink)}
+.qa td strong{font-weight:600;color:var(--ink)}
+
+/* Information priority */
+main section section+section{margin-top:112px}
+.prio{margin-top:32px}
+.prio th:first-child{width:19%}.prio th:nth-child(2){width:37%}
+.prio td{padding-block:20px}
+.prio td:first-child{font-weight:600}
+.prio li{color:var(--ink);font-weight:500}
+.prio li+li{margin-top:8px}
+.prio li span{display:inline-block;margin-left:6px;padding:1px 10px;border-radius:99px;background:var(--t1);font-size:14px;font-weight:400;color:var(--ink2)}
+.prio .out td{background:var(--t2)}
+.prio .out td,.prio .out li{color:var(--ink3)}
+
+/* Layout exploration */
+.zoom{display:block;width:100%;margin:24px 0;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;cursor:zoom-in}
+.zoom img{display:block;width:100%;height:auto}
+.pick{display:inline-block;margin-left:8px;padding:2px 11px;border-radius:99px;background:#e4f4e5;color:#1d6b34;font-size:14px;font-weight:500;letter-spacing:0;vertical-align:2px}
+.why{max-width:64ch;color:var(--ink2)}
+.why li+li{margin-top:12px}
+.why strong{font-weight:600;color:var(--ink)}
+/* Decisions log */
+.dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;margin-top:24px;align-items:start}
+.dec .zoom{margin:0;padding:12px}
+dl,dd{margin:0}
+dt{font-size:17px;font-weight:600;line-height:1.4}
+dd{margin-top:6px;font-size:16px;line-height:1.6;color:var(--ink2)}
+dd+dt{margin-top:24px}
+.dec+h4{margin-top:80px}
+/* Final UI */
+.figma{display:flex;align-items:center;gap:20px;margin-top:28px;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--card);transition:border-color .15s,box-shadow .15s}
+.figma:hover{border-color:#a9c4ee;box-shadow:0 10px 28px -16px rgba(30,64,130,.45)}
+.figma svg{flex:none;width:28px;height:42px}
+.figma strong{display:block;font-weight:600;line-height:1.4}
+.figma span span{display:block;margin-top:4px;font-size:16px;line-height:1.5;color:var(--ink2)}
+.figma b{flex:none;margin-left:auto;padding:10px 18px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px;font-weight:500}
+@media(max-width:620px){.figma{flex-wrap:wrap}.figma>span{flex:1}.figma b{width:100%;margin:0;text-align:center}}
+.moment{margin-bottom:6px;font-size:15px;font-weight:500;color:var(--ink3)}
+.moment+h3{margin-top:0}
+.figma+section>.moment{margin-top:64px}
+.phone{padding:32px 0;background:#ecebea}
+.phone img{width:min(320px,82%);margin:auto;border-radius:28px;box-shadow:0 0 0 1px var(--line),0 18px 40px -18px rgba(17,17,17,.3)}
+/* Design walkthrough */
+.strip{padding:28px 20px}
+.strip img{width:min(var(--w),100%);margin:auto}
+h4+p+.dec{margin-top:20px}
+h2+p+section>.moment{margin-top:56px}
+/* AI integration */
+main>section+section{margin-top:144px}
+.fail th:first-child{width:24%}.fail td:first-child{font-weight:600}
+#ai-integration section+section{margin-top:80px}
+h2+p{margin-top:20px}
+.tool{white-space:nowrap}
+.tool svg{height:18px;width:auto;margin-right:6px;vertical-align:-3px}
+dialog{width:100vw;height:100vh;max-width:none;max-height:none;padding:24px;border:0;background:rgba(17,17,17,.88);overflow:auto;cursor:zoom-out}
+dialog img{display:block;width:100%;max-width:1500px;min-width:900px;height:auto;margin:auto;border-radius:12px;background:#fff}
+dialog button{position:fixed;top:16px;right:16px;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#fff;color:#111;font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+
+@media(max-width:860px){
+ html{scroll-padding-top:76px}
+ .case{display:block;padding:0 20px 96px}
+ .case>nav{display:contents}
+ .toc{top:0;z-index:5;display:flex;gap:20px;margin:0 -20px 40px;padding:8px 20px;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap;font-size:15px}
+ .toc>li{display:flex;gap:20px;flex:none}.toc>li+li{margin:0}
+ .toc .open ul{display:flex;gap:20px;margin:0}
+ .toc a,.toc ul a{padding:9px 0;border:0;font-size:15px}
+}
+@media(max-width:560px){
+ .qa:not(.units) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .qa:not(.units) tbody,.qa:not(.units) tr,.qa:not(.units) td{display:block}
+ .qa:not(.units) caption{padding:14px 18px}
+ .qa:not(.units) tr{padding:16px 18px;border-top:1px solid var(--t3)}
+ .qa:not(.units) td,.qa:not(.units) tr>*+*{padding:0;border:0}
+ .qa:not(.units) td+td{margin-top:12px}
+ .qa:not(.units) td::before{display:block;font-size:14px;color:var(--ink3);content:"Question"}
+ .qa:not(.units) td+td::before{content:"Assumption"}
+ .units th,.units td{padding-inline:18px}
+ .fail th:first-child{width:36%}
+}
+@media(max-width:700px){.dec{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media(max-width:620px){
+ .prio thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .prio tbody,.prio tr,.prio td{display:block}
+ .prio tr{padding:18px;border-top:1px solid var(--t3)}
+ .prio tr:first-child{border-top:0}
+ .prio .out{background:var(--t2)}
+ .prio td,.prio tr>*+*{padding:0;border:0}
+ .prio td+td{margin-top:10px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="banner">
+  <p>UI/UX Designer Assignment · Prajyot Bhoir</p>
+  <h1>A bullion trading dashboard for AurumLink</h1>
+  <img class="shot" src="moment-2-sharp-move.png" width="2880" height="1858" alt="The AurumLink dashboard during a sharp gold move and a credit breach. A red Action Required message sits at the top right. The position card shows gold 40 kg short, P&amp;L shows a $32.4k loss from the price move, and Al Noor is at 95% of their credit limit. Open orders and AI Alerts sit below">
+</header>
+
+<div class="case">
+  <nav aria-label="Case study sections">
+    <!-- Sub navigation shows only for the section being read -->
+    <ul class="toc">
+      <li><a href="#design-thinking">Design thinking</a>
+        <ul>
+          <li><a href="#problem-framing">Problem framing</a></li>
+          <li><a href="#information-priority">Information priority</a></li>
+          <li><a href="#layout-exploration">Layout exploration</a></li>
+          <li><a href="#decisions-log">Decisions log</a></li>
+        </ul></li>
+      <li><a href="#final-ui">Final UI</a>
+        <ul>
+          <li><a href="#moment-1">Normal morning</a></li>
+          <li><a href="#moment-2">Sharp move and credit breach</a></li>
+          <li><a href="#drill-down">Drill-down</a></li>
+          <li><a href="#moment-4">End of day</a></li>
+        </ul></li>
+      <li><a href="#design-walkthrough">Design walkthrough</a>
+        <ul>
+          <li><a href="#walk-prices">Spot prices</a></li>
+          <li><a href="#walk-status">Status pill</a></li>
+          <li><a href="#walk-cards">Three cards</a></li>
+          <li><a href="#walk-orders">Open orders</a></li>
+          <li><a href="#walk-ai">AI Alerts</a></li>
+          <li><a href="#walk-layout">Edit Layout</a></li>
+        </ul></li>
+      <li><a href="#ai-integration">AI integration</a>
+        <ul>
+          <li><a href="#ai-what">What it does</a></li>
+          <li><a href="#ai-where">Where it sits</a></li>
+          <li><a href="#ai-why">Why it said that</a></li>
+          <li><a href="#ai-limits">When it goes wrong</a></li>
+        </ul></li>
+      <li><a href="#ai-tools">AI tools (usage)</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="design-thinking">
+      <h2>Design thinking</h2>
+
+      <section id="problem-framing">
+        <h3>Problem framing</h3>
+        <p>AurumLink already has all the data. The problem is that it’s <strong>spread across</strong> the terminal, three Excel sheets and WhatsApp, and nothing tells anyone <strong>what matters right now</strong>.</p>
+        <p>One <strong>gold price move</strong> or one <strong>large order</strong> changes the desk’s position, a customer’s credit and the day’s P&amp;L at the same moment. Today Faisal, Anjali and Omar each find out separately, through sheets and messages, and often late, sometimes only at end of day.</p>
+        <p class="cost">The cost isn’t missing information. It’s the time it takes to notice.</p>
+        <p>So the problem isn’t to show more data. It’s to tell each person, in seconds, whether the business is safe, what changed, why it matters to them, and what they could do next, while leaving the decision with them.</p>
+
+        <h4 id="questions-assumptions">Questions and assumptions</h4>
+        <div class="qa faisal"><table>
+          <caption><div class="who"><svg viewBox="0 0 56 56" aria-hidden="true"><clipPath id="av1"><circle cx="28" cy="28" r="28"/></clipPath><g clip-path="url(#av1)"><path d="M0 0h56v56H0z" fill="#b9d2f0"/><path d="M-1 30l8-6 6 4 9-13 8 6 9-11 7 5 11-10" fill="none" stroke="#fff" stroke-width="2.200" stroke-linejoin="round" opacity=".85"/><path d="M6 58c0-12 9-17 22-17s22 5 22 17z" fill="#24344d"/><path d="M21 41l7 9 7-9-3-3h-8z" fill="#fff"/><path d="M26.300 45h3.400l1.300 11h-6z" fill="#3c6fb4"/><path d="M23 33h10v7l-5 5-5-5z" fill="#c08d68"/><ellipse cx="28" cy="25" rx="9.500" ry="11.500" fill="#d3a17b"/><path d="M18.500 25c0 9 4 13 9.500 13s9.500-4 9.500-13c-1 4-3 5.500-5 5.500-1.500-1-7.500-1-9 0-2 0-4-1.500-5-5.500z" fill="#2b2522"/><path d="M25 33.200c2 1.200 4 1.200 6 0" fill="none" stroke="#d3a17b" stroke-width="1.300" stroke-linecap="round"/><path d="M18 25c-2-11 4-15 10-15s12 4 10 15c-1-3-2-5-3-7-4 1-10 1-14 0-1 2-2 4-3 7z" fill="#2b2522"/><path d="M22.500 22.300h3.500M30 22.300h3.500" stroke="#2b2522" stroke-width="1.300" stroke-linecap="round"/><circle cx="24.300" cy="25" r="1.100" fill="#2b2522"/><circle cx="31.700" cy="25" r="1.100" fill="#2b2522"/><path d="M17.500 24C17 12 22 7.500 28 7.500S39 12 38.500 24" fill="none" stroke="#fff" stroke-width="2"/><rect x="15" y="22" width="4.500" height="8" rx="2.200" fill="#fff"/><rect x="36.500" y="22" width="4.500" height="8" rx="2.200" fill="#fff"/><path d="M17.500 30c0 4 3 5.500 7 5.500" fill="none" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/></g></svg><div>Faisal<span>Position &amp; hedging</span></div></div></caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">Assumption</th></tr></thead>
+          <tbody>
+            <tr><td>At what position size do you start worrying, and when do you hedge?</td><td><strong>Act at 37.5 kg</strong>, long or short. That is 75% of the limit, about $3.8M.</td></tr>
+            <tr><td>Is there a maximum position management allows?</td><td><strong>50 kg of gold</strong> either way. Each metal has its own limit.</td></tr>
+            <tr><td>How big a price move counts as “sharp”?</td><td><strong>$0.50/g</strong> (about 0.5%) <strong>within 10 minutes</strong>.</td></tr>
+          </tbody>
+        </table></div>
+
+        <div class="qa anjali"><table>
+          <caption><div class="who"><svg viewBox="0 0 56 56" aria-hidden="true"><clipPath id="av2"><circle cx="28" cy="28" r="28"/></clipPath><g clip-path="url(#av2)"><path d="M0 0h56v56H0z" fill="#f3c3d2"/><path d="M6 26a22 22 0 0 1 44 0" fill="none" stroke="#fff" stroke-width="3" opacity=".85"/><path d="M15.500 27c-1-13 5-19 12.500-19s13.500 6 12.500 19c0 7 2 11 3 17h-31c1-6 3-10 3-17z" fill="#33211f"/><path d="M6 58c0-12 9-16 22-16s22 4 22 16z" fill="#7c3350"/><path d="M20.500 42.500L28 53l7.500-10.500-3.500-2h-8z" fill="#fff"/><path d="M24 33h8v8l-4 5-4-5z" fill="#b57f5c"/><ellipse cx="28" cy="25.500" rx="8.800" ry="10.800" fill="#cc9770"/><path d="M18.500 27c-1-10 3-15.500 9.500-15.500S38.500 17 37.500 27c-1.500-5-4-8.500-7.500-10.500-3 3.500-8 4-10 6-.8 1-1.200 2.500-1.500 4.500z" fill="#33211f"/><g fill="none" stroke="#33211f" stroke-width="1.200"><circle cx="24" cy="26" r="3.100"/><circle cx="32" cy="26" r="3.100"/><path d="M27.100 25.700h1.800"/></g><circle cx="24" cy="26" r="1.100" fill="#33211f"/><circle cx="32" cy="26" r="1.100" fill="#33211f"/><path d="M25.200 31.800c1.700 1.500 3.900 1.500 5.600 0" fill="none" stroke="#8f3b46" stroke-width="1.400" stroke-linecap="round"/></g></svg><div>Anjali<span>Credit limit</span></div></div></caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">Assumption</th></tr></thead>
+          <tbody>
+            <tr><td>At what usage do you want to be warned?</td><td><strong>At 95%</strong> of the customer’s credit limit.</td></tr>
+            <tr><td>How many days unfixed is “too long”?</td><td><strong>14 days</strong> or more.</td></tr>
+            <tr><td>What happens when a customer hits 100%? Are orders blocked, or does someone approve?</td><td><strong>Anjali approves or blocks.</strong> The dashboard only warns. It never blocks an order on its own.</td></tr>
+          </tbody>
+        </table></div>
+
+        <div class="qa omar"><table>
+          <caption><div class="who"><svg viewBox="0 0 56 56" aria-hidden="true"><clipPath id="av3"><circle cx="28" cy="28" r="28"/></clipPath><g clip-path="url(#av3)"><path d="M0 0h56v56H0z" fill="#f0d88f"/><path d="M4 44V28h7v16zM13 44V20h7v24zM37 44V16h7v28zM46 44V24h7v20z" fill="#fff" opacity=".7"/><path d="M5 58c0-12 9-17 23-17s23 5 23 17z" fill="#3a3a3f"/><path d="M20.500 41.500L28 53l7.500-11.500-3.500-2h-8z" fill="#fff"/><path d="M26.400 45.500h3.200L31 56h-6z" fill="#b8892b"/><path d="M23 33h10v7l-5 5-5-5z" fill="#b98660"/><ellipse cx="28" cy="25.500" rx="9.800" ry="11.500" fill="#cf9d77"/><path d="M18 24c-1-9 3-14 10-14s11 5 10 14l-1.800 1c0-4-1.200-6.500-3.200-8.500-3 1-7 1-10 0-2 2-3.200 4.500-3.200 8.500z" fill="#8d8b88"/><path d="M22 31.500c1-2 3.500-2.700 6-1.700 2.500-1 5-.3 6 1.700-2 .8-4 .7-6 .2-2 .5-4 .6-6-.2z" fill="#8d8b88"/><path d="M25.500 34c1.600.9 3.400.9 5 0" fill="none" stroke="#8a5038" stroke-width="1.200" stroke-linecap="round"/><path d="M22 22.300h4M30 22.300h4" stroke="#6f6d6a" stroke-width="1.500" stroke-linecap="round"/><circle cx="24" cy="25.200" r="1.150" fill="#2b2522"/><circle cx="32" cy="25.200" r="1.150" fill="#2b2522"/></g></svg><div>Omar<span>Summary</span></div></div></caption>
+          <thead><tr><th scope="col">Question</th><th scope="col">Assumption</th></tr></thead>
+          <tbody>
+            <tr><td>What counts as “worrying” for you?</td><td><strong>Any open problem on the desk.</strong></td></tr>
+            <tr><td>What do you want to see in the middle or at the end of the day?</td><td><strong>Today’s profit and the desk’s position</strong>, in under a minute.</td></tr>
+          </tbody>
+        </table></div>
+
+        <h4 id="other-assumptions">Other assumptions</h4>
+        <div class="qa units"><table>
+          <thead><tr><th scope="col">What</th><th scope="col">Unit or value used</th></tr></thead>
+          <tbody>
+            <tr><td>Money</td><td><strong>USD</strong></td></tr>
+            <tr><td>Metal price</td><td><strong>USD per gram ($/g)</strong></td></tr>
+            <tr><td>Metal weight</td><td><strong>Kilograms (kg)</strong></td></tr>
+            <tr><td>Gold price</td><td><strong>About $100/g</strong></td></tr>
+            <tr><td>Silver price</td><td><strong>About $1/g</strong></td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="information-priority">
+        <h3>Information priority</h3>
+        <p>Everything starts with the <strong>live spot price</strong>. When it moves, the value of the desk’s position, the day’s profit and customers’ credit usage all change with it.</p>
+        <div class="qa units prio"><table>
+          <thead><tr><th scope="col">Level</th><th scope="col">Data</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><td>The trigger</td><td><ul><li>Live spot price</li></ul></td><td>It moves everything else. It comes first but stays small, because Faisal already has it on the terminal.</td></tr>
+            <tr><td>Primary</td><td><ul><li class="faisal">Net position <span>Faisal</span></li><li class="omar">Profit and loss <span>Omar</span></li><li class="anjali">Credit usage <span>Anjali</span></li></ul></td><td>Each answers one person’s main question.</td></tr>
+            <tr><td>Secondary</td><td><ul><li>Orders that need action</li><li>Customer unfixed metal</li><li>Hedges with banks</li></ul></td><td>These explain why a main number is at risk and where to act. Unfixed metal and hedges are shown inside the orders.</td></tr>
+            <tr class="out"><td>Left out</td><td><ul><li>Vault stock</li><li>Desk activity</li></ul></td><td>Neither helps anyone decide what to do right now.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="layout-exploration">
+        <h3>Layout exploration</h3>
+        <p>I explored two layouts in FigJam. Both use the same cards. What changes is where the <strong>AI alerts</strong> and the <strong>desk status</strong> sit.</p>
+
+        <h4>Layout 1: one alert and a large status on top</h4>
+        <button class="zoom" type="button" aria-label="Enlarge Layout 1"><img src="layout-1.png" width="3424" height="2548" loading="lazy" alt="Low-fidelity Layout 1. A single AI alert and a large desk status block sit above the position, P&amp;L and credit limit cards, with a full-width orders table below"></button>
+        <p>The desk status was large so it could be seen from far away, with the most important AI alert beside it.</p>
+        <p><strong>Why I moved on:</strong> one alert only helps one person. Everything on the desk is connected, so the same price move can need action from both Faisal and Anjali.</p>
+
+        <h4>Layout 2: alerts for everyone, a smaller status <span class="pick">Chosen</span></h4>
+        <button class="zoom" type="button" aria-label="Enlarge Layout 2"><img src="layout-2.png" width="3424" height="2548" loading="lazy" alt="Low-fidelity Layout 2. A small desk status sits in the top right corner. Position, P&amp;L and credit limit cards come next, with the orders table and an AI alerts panel side by side below"></button>
+        <ul class="why">
+          <li><strong>AI alerts became one panel.</strong> It holds everyone’s alerts, and a filter lets each person see only their own.</li>
+          <li><strong>Desk status became smaller.</strong> It’s still important, but a minimal block in the top corner does the job just as well.</li>
+          <li><strong>The main numbers moved up.</strong> Position, P&amp;L and credit now come right after the prices.</li>
+        </ul>
+      </section>
+
+      <section id="decisions-log">
+        <h3>Decisions log</h3>
+        <p>The three main widgets, Position, P&amp;L and Credit limit, went through the most versions. This is what changed in each, and why.</p>
+
+        <h4>Position widget</h4>
+        <div class="dec">
+          <button class="zoom" type="button" aria-label="Enlarge the position widget versions"><img src="decision-position.png" width="493" height="574" loading="lazy" alt="Two versions of the position widget. V1 marks short and long with up and down arrows and shows percentages for each metal. V2 uses a Short label, S and L tags, and kilograms for each metal"></button>
+          <dl>
+            <dt>Short and long: labels, not arrows</dt>
+            <dd>V1 used up and down arrows. In trading, those already mean a price going up or down, which isn’t what short and long mean. Left and right arrows weren’t clear either, so V2 uses the word “Short”, with S and L for each metal.</dd>
+            <dt>Amounts: kg everywhere</dt>
+            <dd>V1 showed kg at the top and percentages below. V2 shows the desk’s actual quantity in both places, so there is only one unit to read.</dd>
+            <dt>Trade-off</dt>
+            <dd>The rows no longer give an exact percentage of the limit. The bar shows it instead.</dd>
+          </dl>
+        </div>
+
+        <h4>P&amp;L widget</h4>
+        <div class="dec">
+          <button class="zoom" type="button" aria-label="Enlarge the P&amp;L widget versions"><img src="decision-pnl.png" width="469" height="510" loading="lazy" alt="Two states of the P&amp;L widget. In the first, the price move is negative and shown in red. In the second, the price move is positive and shown in green"></button>
+          <dl>
+            <dt>First idea: the price move only takes away</dt>
+            <dd>The formula was simple: today’s premium, plus or minus the price move on the desk’s position. But I had only designed for the price move eating into the premium, shown in red.</dd>
+            <dt>What I noticed later: it can also add</dt>
+            <dd>When the price moves in the desk’s favour, it adds to the day’s profit. That led to a second state, where the price move is green with a plus sign.</dd>
+            <dt>Trade-off</dt>
+            <dd>The same bar now reads two ways: red is taken out of the premium, green is added on top. The plus or minus sign shows which one it is, so it doesn’t depend on colour alone.</dd>
+          </dl>
+        </div>
+
+        <h4>Credit limit widget</h4>
+        <div class="dec">
+          <button class="zoom" type="button" aria-label="Enlarge the credit limit widget versions"><img src="decision-credit.png" width="350" height="578" loading="lazy" alt="Three versions of the credit limit widget. V1 leads with 62 kg of total unfixed metal and shows customers in circles. V2 leads with Al Noor at 95% and a bar, with the next closest customers listed below. V3 turns that list into compact chips and adds a line for metal unfixed over 14 days, linking to 2 customers"></button>
+          <dl>
+            <dt>V1: the total didn’t solve anything</dt>
+            <dd>It led with 62 kg of total unfixed metal, but that doesn’t tell Anjali who to act on. The customer and the percentage sat below, away from the main number, and the circles didn’t match the bars in the other two widgets.</dd>
+            <dt>V2: lead with the customer at risk</dt>
+            <dd>Anjali’s main question is which customer needs action now. So Al Noor, the closest to the limit, moved to the top with a bar. The unfixed kg and days sit right below it, followed by the next closest customers.</dd>
+            <dt>V3: show who has waited too long</dt>
+            <dd>Anjali also needs to see metal left unfixed for too long. I added a line for anything over 14 days. Clicking “2 customers” opens the orders view with just those customers.</dd>
+            <dt>Trade-off</dt>
+            <dd>The widget no longer shows total unfixed metal, and the next closest customers show only a percentage. Their kg and days are one click away.</dd>
+          </dl>
+        </div>
+      </section>
+    </section>
+
+    <section id="final-ui">
+      <h2>Final UI</h2>
+      <a class="figma" href="https://www.figma.com/design/vFtNu5TgFKwOnW7JJzktTD/OroSoft-Assigment---Prajyot-Bhoir?node-id=1-3" target="_blank" rel="noopener">
+        <svg viewBox="0 0 38 57" aria-hidden="true"><path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
+        <span><strong>All design files are in Figma</strong><span>Every screen, along with the UI kit</span></span>
+        <b>Open in Figma <span aria-hidden="true" style="display:inline;margin:0;color:inherit">↗</span></b>
+      </a>
+
+      <section id="moment-1">
+        <p class="moment">Moment 1</p>
+        <h3>Normal morning</h3>
+        <button class="zoom" type="button" aria-label="Enlarge the normal morning screen"><img src="moment-1-normal-morning.png" width="1440" height="929" loading="lazy" alt="The dashboard on a normal morning. A green All Clear message sits at the top right. Gold is 12 kg long, P&amp;L is up $50,000.90, and the closest customer, Al Noor, is at 74% of their credit limit. No open orders need attention, and AI Alerts says nothing is urgent."></button>
+      </section>
+
+      <section id="moment-2">
+        <p class="moment">Moments 2 and 3</p>
+        <h3>Sharp move and credit breach</h3>
+        <button class="zoom" type="button" aria-label="Enlarge the sharp move and credit breach screen"><img src="moment-2-sharp-move.png" width="2880" height="1858" loading="lazy" alt="The AurumLink dashboard during a sharp gold move and a credit breach. A red Action Required message sits at the top right. The position card shows gold 40 kg short, P&amp;L shows a $32.4k loss from the price move, and Al Noor is at 95% of their credit limit. Open orders and AI Alerts sit below"></button>
+      </section>
+
+      <section id="drill-down">
+        <p class="moment">Drill-down</p>
+        <h3>Open orders</h3>
+        <button class="zoom" type="button" aria-label="Enlarge the open orders screen"><img src="drill-down-orders.png" width="2880" height="1854" loading="lazy" alt="The open orders page. Filters for metal, bought or sold, price and days open sit above a customer search. The table lists each order with its price, days unfixed, quantity, how much is hedged and its value now."></button>
+      </section>
+
+      <section id="moment-4">
+        <p class="moment">Moment 4 · Omar’s phone</p>
+        <h3>End of day</h3>
+        <button class="zoom phone" data-width="480" type="button" aria-label="Enlarge Omar’s phone view"><img src="moment-4-omar-phone.png" width="1170" height="2532" loading="lazy" alt="Omar’s phone view. A red Action Required message about Al Noor sits at the top, followed by today’s P&amp;L, then the gold position at 40 kg short, then Al Noor at 95% of their credit limit."></button>
+      </section>
+    </section>
+
+    <section id="design-walkthrough">
+      <h2>Design walkthrough</h2>
+      <p>Gold rises <strong>$0.81/g in ten minutes</strong> while the desk is <strong>40 kg short</strong>. This is how the screen takes the team from noticing it to deciding what to do.</p>
+
+      <section id="walk-prices">
+        <p class="moment">What moved?</p>
+        <h3>Spot prices</h3>
+        <p>Every other number depends on the gold and silver price, so the screen starts here.</p>
+        <button class="zoom strip" style="--w:496px" type="button" aria-label="Enlarge the spot prices"><img src="walk-prices.png" width="992" height="92" loading="lazy" alt="Gold at $100.48 per gram, up 1.48%. Silver at $1.00 per gram, down 1.28%. Live, 14:38:55"></button>
+        <ul class="why">
+          <li><strong>Small on purpose.</strong> Faisal already has prices on the terminal. Here they explain why the numbers below changed.</li>
+          <li><strong>Live and the time.</strong> If the connection drops or live prices stop coming in, “Live” changes to “Disconnected”. The team needs to know this straight away, so they don’t act on old prices.</li>
+        </ul>
+      </section>
+
+      <section id="walk-status">
+        <p class="moment">Is the business safe?</p>
+        <h3>Status pill</h3>
+        <p>One look at the top corner answers this, even from across the room.</p>
+        <button class="zoom strip" style="--w:349px" type="button" aria-label="Enlarge the status pill"><img src="walk-status.png" width="698" height="108" loading="lazy" alt="A red pill with a warning icon that says Action Required, Al Noor credit at 95% of limit"></button>
+        <ul class="why">
+          <li><strong>Two states.</strong> It says All Clear or Action Required. Each has its own word, icon and colour.</li>
+          <li><strong>One issue at a time.</strong> It names only the most serious one, here Al Noor at 95%.</li>
+        </ul>
+      </section>
+
+      <section id="walk-cards">
+        <p class="moment">Where is the problem?</p>
+        <h3>Three cards</h3>
+        <p>Each card answers one person’s main question. They share one layout: the answer on top, the reason below. Red with a warning icon appears only when something needs action.</p>
+
+        <h4>Position, for Faisal</h4>
+        <p>Are we long or short, and by how much?</p>
+        <div class="dec">
+          <button class="zoom" type="button" aria-label="Enlarge the Position card"><img src="walk-position.png" width="878" height="440" loading="lazy" alt="The Position card. Gold is 40 kg short with a red bar and warning icon. Silver is 85 kg long with a blue bar"></button>
+          <dl>
+            <dt>The riskiest metal comes first</dt>
+            <dd>Faisal doesn’t have to compare metals to find the problem.</dd>
+            <dt>A bar for each metal</dt>
+            <dd>It shows how close that metal is to its limit.</dd>
+            <dt>Other metals on hover</dt>
+            <dd>Hover over “See more metals” to see platinum, palladium and more.</dd>
+          </dl>
+        </div>
+
+        <h4>P&amp;L, for Omar</h4>
+        <p>Did we make money today?</p>
+        <div class="dec">
+          <button class="zoom" type="button" aria-label="Enlarge the P&amp;L card"><img src="walk-pnl.png" width="876" height="440" loading="lazy" alt="The P&amp;L card. Today’s result is plus $8,800.80, made of $41.2k premium and a $32.4k loss from the price move"></button>
+          <dl>
+            <dt>One big number</dt>
+            <dd>It is today’s result, so Omar gets his answer first.</dd>
+            <dt>A bar that shows why</dt>
+            <dd>It splits the result into premium earned and price move. The desk earned $41.2k, but the price move took back $32.4k.</dd>
+          </dl>
+        </div>
+
+        <h4>Credit limit, for Anjali</h4>
+        <p>Who is close to their limit?</p>
+        <div class="dec">
+          <button class="zoom" type="button" aria-label="Enlarge the Credit limit card"><img src="walk-credit.png" width="878" height="440" loading="lazy" alt="The Credit limit card. Al Noor is at 95% with 9 kg of gold unfixed for 6 days. Marina Gold is at 74% and Zayed Gold at 66%. Two customers have been unfixed for over 14 days"></button>
+          <dl>
+            <dt>A customer, not a total</dt>
+            <dd>It opens with the customer closest to their limit, because that is who Anjali acts on.</dd>
+            <dt>Next closest</dt>
+            <dd>It shows who to watch after that.</dd>
+            <dt>Unfixed over 14 days</dt>
+            <dd>It catches customers who are within their limit but have waited too long. Clicking it opens those orders.</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section id="walk-orders">
+        <p class="moment">Which orders are causing it?</p>
+        <h3>Open orders</h3>
+        <p>The cards show that there is a problem. This table shows the orders behind it.</p>
+        <button class="zoom" type="button" aria-label="Enlarge the Open orders table"><img src="walk-orders.png" width="1766" height="1070" loading="lazy" alt="The Open orders table with five orders that need attention, showing price, days unfixed, quantity, how much is hedged and value now"></button>
+        <ul class="why">
+          <li><strong>Only orders that need attention.</strong> The customer is at 95% of their limit, the order has been unfixed for over 14 days, or it was just fixed but not hedged.</li>
+          <li><strong>Each row reads left to right.</strong> Who it’s with, whether the price is fixed, how much is hedged, how much is still open, and what it’s worth now.</li>
+          <li><strong>The hedge bar sits between two quantities.</strong> So 6 kg, 33% hedged and 4 kg open make sense together.</li>
+          <li><strong>All open orders.</strong> It opens the full list, with search and filters.</li>
+        </ul>
+      </section>
+
+      <section id="walk-ai">
+        <p class="moment">What could happen next?</p>
+        <h3>AI Alerts</h3>
+        <p>Everything above shows what is true now. AI Alerts warns about what is coming, such as a pending order that would take Al Noor to 116% of their limit.</p>
+        <div class="dec">
+          <button class="zoom" type="button" aria-label="Enlarge the AI Alerts panel"><img src="walk-ai.png" width="886" height="1068" loading="lazy" alt="The AI Alerts panel with one alert for Faisal about the gold short and two for Anjali about Al Noor"></button>
+          <div>
+            <dl>
+              <dt>One fact, one suggestion</dt>
+              <dd>Each alert says what is happening and what could help. The person decides what to do.</dd>
+              <dt>Initials show who it’s for</dt>
+              <dd>The filter lets each person see only their own alerts.</dd>
+              <dt>Purple is only for AI</dt>
+              <dd>So a suggestion never looks like a red warning.</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="walk-layout">
+        <p class="moment">Whose screen is it?</p>
+        <h3>Edit Layout</h3>
+        <p>Faisal, Anjali and Omar each care about a different card, so anyone can move theirs to the front. On Omar’s phone, P&amp;L already comes first.</p>
+        <button class="zoom strip" style="--w:129px" type="button" aria-label="Enlarge the Edit Layout button"><img src="walk-edit.png" width="258" height="108" loading="lazy" alt="The Edit Layout button"></button>
+      </section>
+    </section>
+
+    <section id="ai-integration">
+      <h2>AI integration</h2>
+      <p>The three cards show the desk as it is right now, so they only show a problem once it has happened. AI Alerts looks ahead. It warns Faisal and Anjali <strong>before something goes wrong</strong>, while there is still time to act.</p>
+
+      <section id="ai-what">
+        <h3>What it does, and for whom</h3>
+        <div class="dec">
+          <button class="zoom" type="button" aria-label="Enlarge the AI Alerts panel"><img src="ai-alerts.png" width="1281" height="1539" loading="lazy" alt="The AI Alerts panel with three alerts. One tells Faisal that gold rose $0.81 per gram in 10 minutes and suggests hedging part of the gold short. Two are for Anjali about Al Noor: a pending 2 kg order that would take them to 116% of their limit, and the gold price at which they would reach 100%"></button>
+          <dl>
+            <dt>For Faisal: a price move that is costing money</dt>
+            <dd>It shows how fast gold is moving, what that has cost on the desk’s position, and what another move would cost.</dd>
+            <dt>For Anjali: a customer about to cross the limit</dt>
+            <dd>It checks pending orders and price moves against each customer’s credit limit, and warns before the limit is crossed.</dd>
+            <dt>One fact, one suggestion</dt>
+            <dd>Each alert says what is happening and what to do next. The initials show who it is for.</dd>
+            <dt>The AI suggests, people decide</dt>
+            <dd>It can’t hedge, block an order or change a limit. Faisal and Anjali do that themselves.</dd>
+          </dl>
+        </div>
+      </section>
+
+      <section id="ai-where">
+        <h3>Where it sits, and why there</h3>
+        <p>It sits right below the three cards and next to the open orders. Every alert is about a number or a customer already on the screen, so people can read the alert and look at the card or the order it refers to.</p>
+        <p>Purple is used only for AI, so a suggestion never looks like a red warning.</p>
+      </section>
+
+      <section id="ai-why">
+        <h3>How people see why it said that</h3>
+        <p>The reason is written in the alert itself, with the numbers behind it. Those numbers can be checked against the rest of the dashboard.</p>
+        <div class="qa units">
+          <table>
+            <thead><tr><th scope="col">The alert says</th><th scope="col">Where to check it</th></tr></thead>
+            <tbody>
+              <tr><td>Gold’s rise has cost $32.4k on the 40 kg short</td><td>The price move on the P&amp;L card, and 40 kg on the Position card</td></tr>
+              <tr><td>A pending 2 kg order would take Al Noor to 116% of their limit</td><td>Al Noor’s 95% and 9 kg unfixed on the Credit limit card</td></tr>
+              <tr><td>Al Noor reaches 100% if gold hits $105.70/g</td><td>The live gold price in the top bar, and Al Noor’s 95%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="ai-limits">
+        <h3>When it is wrong, unsure or unavailable</h3>
+        <div class="qa units">
+          <table class="fail">
+            <thead><tr><th scope="col">If the AI is</th><th scope="col">What happens</th></tr></thead>
+            <tbody>
+              <tr><td>Wrong</td><td>Nothing changes on its own, because an alert is only a suggestion. People can check the numbers and ignore it.</td></tr>
+              <tr><td>Unsure</td><td>The alert says it is not sure and what is missing. It asks the person to check, and doesn’t suggest an action.</td></tr>
+              <tr><td>Unavailable</td><td>The panel says AI Alerts is not working and since when. The cards, the orders and the Action Required message keep working, because they follow fixed limits and don’t use AI.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section id="ai-tools">
+      <h2>AI tools (usage)</h2>
+      <p>I used <span class="tool"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#d97757" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></svg><strong>Claude</strong></span> throughout this assignment, and the <span class="tool"><svg viewBox="0 0 38 57" aria-hidden="true"><path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/><path fill="#ff7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg><strong>Figma MCP</strong></span> to let it work inside my Figma file. The design decisions are mine.</p>
+      <div class="qa units">
+        <table class="fail">
+          <thead><tr><th scope="col">Where</th><th scope="col">How I used it</th></tr></thead>
+          <tbody>
+            <tr><td>Problem framing</td><td>I talked the brief through with Claude until the trading terms and the problem were clear. It also helped me work out the questions for the team, the assumed answers and the sample numbers.</td></tr>
+            <tr><td>Early drafts</td><td>Claude studied competitor dashboards and turned my wireframes into quick HTML drafts. I then designed the final screens in Figma.</td></tr>
+            <tr><td>Figma file and UI kit</td><td>Using the Figma MCP, Claude arranged and labelled my components, and built the UI kit from the screens I had designed.</td></tr>
+            <tr><td>Dark mode</td><td>I gave the principles to follow for surfaces, contrast and hierarchy. Claude made the dark Home screen and its colours in the UI kit.</td></tr>
+            <tr><td>This presentation</td><td>Claude built this page and drafted the text from our discussions. I chose what goes in and reviewed each section.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="viewer" aria-label="Enlarged image"><button type="button">Close</button><img alt=""></dialog>
+
+<script>
+{
+  // Click an image to enlarge it; click anywhere or press Escape to close
+  const viewer=document.getElementById('viewer'),big=viewer.querySelector('img');
+  for(const b of document.querySelectorAll('.zoom')) b.addEventListener('click',()=>{
+    const i=b.querySelector('img');big.style.maxWidth=Math.min(i.naturalWidth*1.5,1500)+'px';big.style.minWidth=Math.min(i.naturalWidth,900)+'px';if(b.dataset.width) big.style.maxWidth=big.style.minWidth='min(100%,'+b.dataset.width+'px)';big.src=i.src;big.alt=i.alt;viewer.showModal();
+  });
+  viewer.addEventListener('click',()=>viewer.close());
+
+  // Highlight the navigation item for the section being read
+  const toc=document.querySelector('.toc'),links=[...toc.querySelectorAll('a')];
+  let shown;
+  const mark=()=>{
+    const y=innerHeight*.45;
+    let cur=links[0];
+    for(const a of links) if(document.querySelector(a.hash).getBoundingClientRect().top<=y) cur=a;
+    const parent=cur.closest('.toc ul')?.parentElement.querySelector('a');
+    if(cur!==shown){
+      shown=cur;
+      for(const li of toc.children) li.classList.toggle('open',li.contains(cur));
+      // On phones the navigation scrolls sideways, so keep the current item in view
+      toc.scrollLeft+=cur.getBoundingClientRect().left-toc.getBoundingClientRect().left-20;
+    }
+    for(const a of links){
+      const on=a===cur||a===parent;
+      a.classList.toggle('on',on);
+      if(a===cur) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current');
+    }
+  };
+  addEventListener('scroll',mark,{passive:true});
+  addEventListener('resize',mark);
+  mark();
+}
+</script>
+</body>
+</html>
